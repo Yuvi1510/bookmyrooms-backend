@@ -9,7 +9,7 @@ import com.bookmyrooms.main.exceptions.ResourceNotFoundException;
 import com.bookmyrooms.main.repository.AmenitiesRepository;
 import com.bookmyrooms.main.repository.PropertyRepository;
 import com.bookmyrooms.main.repository.RoomRepository;
-import com.bookmyrooms.main.request.AddRoomRequest;
+import com.bookmyrooms.main.dtos.request.AddRoomRequest;
 import jakarta.transaction.Transactional;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;

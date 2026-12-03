@@ -1,4 +1,4 @@
-package com.bookmyrooms.main.request;
+package com.bookmyrooms.main.dtos.request;
 
 import com.bookmyrooms.main.entities.rooms.Capacity;
 import com.bookmyrooms.main.entities.rooms.Pricing;

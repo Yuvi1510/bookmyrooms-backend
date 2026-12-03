@@ -1,8 +1,7 @@
 package com.bookmyrooms.main.controllers;
 
 import com.bookmyrooms.main.dtos.RoomDto;
-import com.bookmyrooms.main.entities.rooms.Room;
-import com.bookmyrooms.main.request.AddRoomRequest;
+import com.bookmyrooms.main.dtos.request.AddRoomRequest;
 import com.bookmyrooms.main.services.RoomService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

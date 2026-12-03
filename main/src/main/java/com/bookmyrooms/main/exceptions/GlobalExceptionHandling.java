@@ -3,24 +3,43 @@ package com.bookmyrooms.main.exceptions;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @RestControllerAdvice
 public class GlobalExceptionHandling {
 
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<?> handleMethodArgumentValidation(MethodArgumentNotValidException ex, HttpServletRequest request){
+
+        Map<String, String> fieldErrors = new HashMap<>();
+
+        ex.getBindingResult().getFieldErrors()
+                .forEach(err -> fieldErrors.put(err.getField(), err.getDefaultMessage()));
+
+        ValidationExceptionResponseDto err = new ValidationExceptionResponseDto(
+                HttpStatus.BAD_REQUEST, request.getRequestURI(), fieldErrors
+        );
+
+        return new ResponseEntity<>(err, HttpStatus.BAD_REQUEST);
+    }
+
     @ExceptionHandler(DuplicateException.class)
     public ResponseEntity<?> handleDuplicate(DuplicateException ex, HttpServletRequest request){
-        ApiError err = new ApiError(
-                HttpStatus.NOT_ACCEPTABLE, ex.getMessage(), request.getRequestURI()
+        ExceptionDto err = new ExceptionDto(
+                HttpStatus.CONFLICT, ex.getMessage(), request.getRequestURI()
         );
-        return new ResponseEntity<>(err, HttpStatus.NOT_ACCEPTABLE);
+        return new ResponseEntity<>(err, HttpStatus.CONFLICT);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public  ResponseEntity<?> handleResourceNotFound(ResourceNotFoundException ex, HttpServletRequest request){
-        ApiError err = new ApiError(
+        ExceptionDto err = new ExceptionDto(
                 HttpStatus.NOT_FOUND, ex.getMessage(), request.getRequestURI()
         );
 

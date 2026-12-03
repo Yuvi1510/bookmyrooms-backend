@@ -11,7 +11,7 @@ import com.bookmyrooms.main.exceptions.DuplicateException;
 import com.bookmyrooms.main.exceptions.ResourceNotFoundException;
 import com.bookmyrooms.main.repository.PrivacyOptionRepository;
 import com.bookmyrooms.main.repository.PropertyRepository;
-import com.bookmyrooms.main.request.PropertyListingRequest;
+import com.bookmyrooms.main.dtos.request.PropertyListingRequest;
 import jakarta.transaction.Transactional;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
