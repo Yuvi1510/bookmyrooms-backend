@@ -2,6 +2,7 @@ package com.bookmyrooms.main.entities.properties;
 
 import com.bookmyrooms.main.entities.rooms.Room;
 import com.bookmyrooms.main.enums.PropertyType;
+import com.bookmyrooms.main.utilities.BooleanToStringConverter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -25,7 +26,10 @@ public class Property {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long propertyId;
 
+    @Column(unique = true, nullable = false, length = 50)
     private String title;
+
+    @Column(nullable = false, length = 200)
     private String description;
 
     @Enumerated(EnumType.STRING)
@@ -38,6 +42,7 @@ public class Property {
     @JsonIgnore
     private PropertyAddress propertyAddress;
 
+    @Convert(converter = BooleanToStringConverter.class) // converts true/false to yes/no in db table
     private boolean isVerified = false;
 
     @OneToMany(mappedBy = "property",

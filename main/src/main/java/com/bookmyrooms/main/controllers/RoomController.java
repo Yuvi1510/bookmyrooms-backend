@@ -15,7 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:5173") // Allow only your React app
+@CrossOrigin(origins = "http://localhost:5173")
 @RequestMapping("/api")
 public class RoomController {
     private final RoomService roomService;
