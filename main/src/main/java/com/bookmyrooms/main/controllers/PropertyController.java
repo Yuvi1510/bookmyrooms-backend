@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:5173") // Allow only your React app
 @RequestMapping("/api/properties")
 public class PropertyController {
     private final PropertyService propertyService;

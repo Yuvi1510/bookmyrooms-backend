@@ -17,7 +17,7 @@ import org.aspectj.bridge.Message;
 @Setter
 public class PropertyListingRequest {
     @NotNull(message = "Address can not be null!")
-    private PropertyAddress propertyAddress;
+    private PropertyAddress address;
 
     @NotNull(message = "Property structure can not be null")
     private PropertyType propertyStructure;

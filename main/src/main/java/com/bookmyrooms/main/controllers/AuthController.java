@@ -3,17 +3,19 @@ package com.bookmyrooms.main.controllers;
 import com.bookmyrooms.main.dtos.request.LoginRequestDto;
 import com.bookmyrooms.main.dtos.response.LoginResponseDto;
 import com.bookmyrooms.main.services.JwtService;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.Duration;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api/auth")
 public class AuthController {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
@@ -24,7 +26,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequestDto loginRequestDto){
+    public ResponseEntity<?> login(
+            @RequestBody LoginRequestDto loginRequestDto,
+            HttpServletResponse response){
         Authentication authenticationRequest =
                 UsernamePasswordAuthenticationToken.unauthenticated(
                         loginRequestDto.getEmail(),
@@ -35,7 +39,22 @@ public class AuthController {
 
         String jwtToken = jwtService.generateJwtToken(authentication);
 
-        return ResponseEntity.ok(new LoginResponseDto(jwtToken));
+        // Create secure cookie
+        ResponseCookie cookie = ResponseCookie
+                .from("access_token", jwtToken)
+                .httpOnly(true)
+                .secure(false) // Development only: localhost HTTP
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(Duration.ofMinutes(15))
+                .build();
+
+        response.addHeader(
+                HttpHeaders.SET_COOKIE,
+                cookie.toString()
+        );
+
+        return ResponseEntity.ok("Login successful!");
 
     }
 

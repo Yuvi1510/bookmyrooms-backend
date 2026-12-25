@@ -17,7 +17,7 @@ public class PropertyDto {
     private Long propertyId;
     private String title;
     private String description;
-    private PropertyAddress propertyAddress;
+    private PropertyAddress address;
     private PropertyType propertyType;
     private PrivacyOption privacyOption;
     private String imageName;
@@ -25,11 +25,11 @@ public class PropertyDto {
     private boolean isVerified;
 
 
-    public PropertyDto(Long propertyId, String title, String description, PropertyAddress propertyAddress, PrivacyOption privacyOption, boolean isVerified){
+    public PropertyDto(Long propertyId, String title, String description, PropertyAddress address, PrivacyOption privacyOption, boolean isVerified){
         this.propertyId = propertyId;
         this.title = title;
         this.description = description;
-        this.propertyAddress = propertyAddress;
+        this.address = address;
         this.privacyOption = privacyOption;
         this.isVerified = isVerified;
     }

@@ -7,23 +7,16 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Entity
-@Table(name = "property_addresses")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
+@Embeddable
 public class PropertyAddress {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long addressId;
     private String country;
     private String street;
     private String city;
     private String province;
     private String postalCode;
 
-    @OneToOne
-    @JsonIgnore
-    private Property property;
 }

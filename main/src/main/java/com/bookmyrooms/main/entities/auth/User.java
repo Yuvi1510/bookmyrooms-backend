@@ -1,11 +1,13 @@
 package com.bookmyrooms.main.entities.auth;
 
+import com.bookmyrooms.main.entities.properties.HostProfile;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 @Entity
@@ -18,7 +20,7 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String fullName;
-    private int age;
+    private Date dob;
     private String email;
     private String phone;
     private String password;
@@ -26,6 +28,9 @@ public class User {
 
     @OneToOne
     private UserAddress userAddress;
+
+    @OneToOne
+    private HostProfile hostProfile;
 
     @ManyToMany
     @JoinTable(
@@ -35,9 +40,9 @@ public class User {
     )
     private List<Role> roles = new ArrayList<>();
 
-    public User(String fullName, int age, String email, String phone) {
+    public User(String fullName,Date dob, String email, String phone) {
         this.fullName = fullName;
-        this.age = age;
+        this.dob = dob;
         this.email = email;
         this.phone = phone;
     }

@@ -2,9 +2,12 @@ package com.bookmyrooms.main.configs;
 
 import com.bookmyrooms.main.entities.auth.CustomUserDetails;
 import com.bookmyrooms.main.services.CustomUserDetailsService;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -16,7 +19,10 @@ import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.stereotype.Component;
+import org.springframework.web.cors.CorsConfigurationSource;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -25,25 +31,39 @@ import java.util.Base64;
 @Configuration
 public class SecurityConfig {
 
+    private final CorsConfigurationSource corsConfigurationSource;
+
+    public SecurityConfig(CorsConfigurationSource corsConfigurationSource) {
+        this.corsConfigurationSource = corsConfigurationSource;
+    }
+
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity httpSecurity,
             DaoAuthenticationProvider authenticationProvider,
             JwtAuthenticationConverter jwtAuthenticationConverter,
-            DaoAuthenticationProvider daoAuthenticationProvider){
+            DaoAuthenticationProvider daoAuthenticationProvider, CookieBearerTokenResolver cookieBearerTokenResolver){
         httpSecurity
+                .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .csrf(csrf -> csrf.disable())
                 .authenticationProvider(authenticationProvider)
                 .authorizeHttpRequests(auth ->
-                        auth.requestMatchers("/api/users/register","/auth/login")
+                        auth.requestMatchers("/api/users/register",
+                                        "/api/auth/login",
+                                        "/api/images/**")
                             .permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/rooms/**")
+                                .permitAll()
+                                .requestMatchers("/api/host/**").hasAllRoles("ROLE_USER","ROLE_HOST")
                             .anyRequest()
                             .authenticated()
                 )
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .oauth2ResourceServer(oauth2 ->
-                        oauth2.jwt(jwt ->
+                        oauth2
+                                .bearerTokenResolver(cookieBearerTokenResolver)
+                                .jwt(jwt ->
                                 jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)));
 
         return httpSecurity.build();
@@ -133,5 +153,28 @@ public class SecurityConfig {
         );
 
         return decoder;
+    }
+
+    // gets jwt token from cookie
+    @Component
+    public class CookieBearerTokenResolver
+            implements BearerTokenResolver {
+
+        @Override
+        public String resolve(HttpServletRequest request) {
+
+            if (request.getCookies() == null) {
+                return null;
+            }
+
+            for (Cookie cookie : request.getCookies()) {
+
+                if ("access_token".equals(cookie.getName())) {
+                    return cookie.getValue();
+                }
+            }
+
+            return null;
+        }
     }
 }

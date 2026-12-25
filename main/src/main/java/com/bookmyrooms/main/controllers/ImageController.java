@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.*;
 import com.bookmyrooms.main.utilities.FileHandler;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:5173") // Allow only your React app
 @RequestMapping("api/images")
 public class ImageController {
     @Value("${project.propertyImages}")

@@ -27,10 +27,6 @@ public class Room {
     private String description;
     private double areaInSqFt;
 
-
-    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<RoomImage> images = new ArrayList<>();
-
     @Enumerated(EnumType.STRING)
     private RoomType roomType;
     private double basePrice;
@@ -43,8 +39,10 @@ public class Room {
     private int bathrooms;
     private boolean isAvailable = true;
 
-    @ManyToMany
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<RoomImage> images = new ArrayList<>();
 
+    @ManyToMany
     private List<Amenities> amenities = new ArrayList<>();
 
     // for many to one set fetchtype lazy to avoid n+1 query problem

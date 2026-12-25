@@ -35,7 +35,7 @@ public class UserServiceImpl implements UserService{
 
         User user = new User(
                 registrationRequestDto.getFullName(),
-                registrationRequestDto.getAge(),
+                registrationRequestDto.getDob(),
                 registrationRequestDto.getEmail(),
                 registrationRequestDto.getPhone()
         );
@@ -61,5 +61,10 @@ public class UserServiceImpl implements UserService{
         );
 
         return res;
+    }
+
+    @Override
+    public void becomeHost(Long userId) {
+
     }
 }

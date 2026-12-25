@@ -38,9 +38,8 @@ public class Property {
     @Column(columnDefinition = "geography(Point, 4326)")
     private Point location;
 
-    @OneToOne(mappedBy = "property", cascade = CascadeType.ALL)
-    @JsonIgnore
-    private PropertyAddress propertyAddress;
+    @Embedded
+    private PropertyAddress address;
 
     @Convert(converter = BooleanToStringConverter.class) // converts true/false to yes/no in db table
     private boolean isVerified = false;
@@ -56,6 +55,10 @@ public class Property {
     @OneToOne(mappedBy = "property", cascade = CascadeType.ALL)
     @JsonIgnore
     private PropertyImage propertyImage;
+
+    @ManyToOne
+    @JoinColumn(name = "host_id")
+    private HostProfile hostProfile;
 
     // helper class to add and remove rooms
     public void addRoom(Room room){
@@ -73,10 +76,6 @@ public class Property {
         propertyImage.setProperty(this);
     }
 
-    public void setPropertyAddress(PropertyAddress propertyAddress){
-        this.propertyAddress = propertyAddress;
-        propertyAddress.setProperty(this);
-    }
 
     public void setPrivacyOption(PrivacyOption privacyOption){
         this.privacyOption = privacyOption;

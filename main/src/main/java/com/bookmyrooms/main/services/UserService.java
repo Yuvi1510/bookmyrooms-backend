@@ -5,4 +5,5 @@ import com.bookmyrooms.main.dtos.response.UserRegistrationResponseDto;
 
 public interface UserService {
     UserRegistrationResponseDto registerUser(UserRegistrationRequestDto registrationRequestDto);
+    void becomeHost(Long userId);
 }

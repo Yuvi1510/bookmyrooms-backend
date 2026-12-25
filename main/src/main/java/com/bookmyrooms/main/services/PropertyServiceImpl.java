@@ -3,11 +3,12 @@ package com.bookmyrooms.main.services;
 import com.bookmyrooms.main.dtos.NearbyPropertyDto;
 import com.bookmyrooms.main.dtos.PropertyDto;
 import com.bookmyrooms.main.dtos.RoomDto;
-import com.bookmyrooms.main.entities.properties.PrivacyOption;
-import com.bookmyrooms.main.entities.properties.Property;
-import com.bookmyrooms.main.entities.properties.PropertyImage;
+import com.bookmyrooms.main.entities.auth.CustomUserDetails;
+import com.bookmyrooms.main.entities.auth.User;
+import com.bookmyrooms.main.entities.properties.*;
 import com.bookmyrooms.main.entities.rooms.Room;
 import com.bookmyrooms.main.exceptions.DuplicateException;
+import com.bookmyrooms.main.exceptions.NotAHostException;
 import com.bookmyrooms.main.exceptions.ResourceNotFoundException;
 import com.bookmyrooms.main.repository.PrivacyOptionRepository;
 import com.bookmyrooms.main.repository.PropertyRepository;
@@ -21,11 +22,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Optional;
-import com.bookmyrooms.main.entities.properties.Location;
+
 import com.bookmyrooms.main.utilities.FileHandler;
 
 
@@ -56,7 +59,13 @@ public class PropertyServiceImpl implements PropertyService {
 
     // add a new property
     @Override
+    @Transactional
     public PropertyDto saveProperty(PropertyListingRequest propertyListingRequest, MultipartFile file) {
+        User user = ((CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUser();
+
+        HostProfile hostProfile = user.getHostProfile();
+
+
         Point point = geometryFactory.createPoint(new Coordinate(propertyListingRequest.getLocation().getLongitude(), propertyListingRequest.getLocation().getLatitude()));
 
         Property property = new Property();
@@ -64,7 +73,7 @@ public class PropertyServiceImpl implements PropertyService {
         property.setTitle(propertyListingRequest.getTitle());
         property.setDescription(propertyListingRequest.getDescription());
         property.setPropertyType(propertyListingRequest.getPropertyStructure());
-        property.setPropertyAddress(propertyListingRequest.getPropertyAddress());
+        property.setAddress(propertyListingRequest.getAddress());
 
         PrivacyOption privacyOption = privacyOptionRepository.findByType(
                 propertyListingRequest.getPrivacyType()
@@ -72,8 +81,6 @@ public class PropertyServiceImpl implements PropertyService {
         property.setPrivacyOption(privacyOption);
 
         System.out.println("Privacy option: "+ property.getPrivacyOption().getType());
-        // save porperty
-//        Property savedProperty = this.propertyRepository.save(property);
 
         // save image
         String fileName = FileHandler.uploadImage(propertyImagesPath, file);
@@ -82,11 +89,14 @@ public class PropertyServiceImpl implements PropertyService {
 
         Property savedProperty = this.propertyRepository.save(property);
 
+        hostProfile.addProperty(savedProperty);
+
         return toPropertyDto(savedProperty);
     }
 
 
     @Override
+    @Transactional
     public Page<PropertyDto> getProperties(Pageable pageable) {
         Page<Property> properties = this.propertyRepository.findAll(pageable);
 
@@ -95,6 +105,7 @@ public class PropertyServiceImpl implements PropertyService {
     }
 
     @Override
+    @Transactional
     public PropertyDto getPropertyById(Long propertyId) {
         Property property = this.getById(propertyId);
         if(property == null){
@@ -137,7 +148,7 @@ public class PropertyServiceImpl implements PropertyService {
                 property.getPropertyId(),
                 property.getTitle(),
                 property.getDescription(),
-                property.getPropertyAddress(),
+                property.getAddress(),
                 property.getPrivacyOption(),
                 property.isVerified()
         );
