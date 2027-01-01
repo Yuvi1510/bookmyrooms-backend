@@ -45,8 +45,7 @@ public class Room {
     @ManyToMany
     private List<Amenities> amenities = new ArrayList<>();
 
-    // for many to one set fetchtype lazy to avoid n+1 query problem
-    // get rooms garda 1 query = get n number of rooms ani rooms ko property
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "property_id", nullable = false)
     private Property property;

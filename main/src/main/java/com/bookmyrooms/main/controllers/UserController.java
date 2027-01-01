@@ -34,9 +34,9 @@ public class UserController {
         return ResponseEntity.ok(dto);
     }
 
-    @PostMapping("/{userId}/become-host")
-    public ResponseEntity<?> becomeHost(@PathVariable Long userId){
-        this.userService.becomeHost(userId);
+    @PostMapping("/me/become-host")
+    public ResponseEntity<?> becomeHost(){
+        this.userService.becomeHost();
 
         return ResponseEntity.ok("Please wait to be verified.");
     }

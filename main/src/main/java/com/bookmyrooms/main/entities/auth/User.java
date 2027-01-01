@@ -29,7 +29,7 @@ public class User {
     @Embedded
     private UserAddress userAddress;
 
-    @OneToOne(mappedBy = "user")
+    @OneToOne(cascade = CascadeType.ALL, mappedBy = "user")
     private HostProfile hostProfile;
 
     @ManyToMany

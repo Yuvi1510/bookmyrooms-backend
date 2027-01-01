@@ -76,11 +76,8 @@ public class UserServiceImpl implements UserService{
 
     @Override
     @Transactional
-    public void becomeHost(Long userId) {
-        // fetch user
-        Optional<User> optional = this.userRepository.findById(userId);
-        User user = optional.orElseThrow(() -> new ResourceNotFoundException("User", "id", String.valueOf(userId)));
-
+    public void becomeHost() {
+        User user = this.getAuthenticatedUser();
         // fetch role
         Optional<Role> roleOptional = this.roleRepository.findByName("ROLE_HOST");
         Role role = roleOptional.orElseThrow(() -> new ResourceNotFoundException("Role", "name","ROLE_Host"));
@@ -95,6 +92,15 @@ public class UserServiceImpl implements UserService{
 
     @Override
     public UserResponseDto getMe() {
+       User user = this.getAuthenticatedUser();
+        UserResponseDto userResponseDto = this.modelMapper.map(user, UserResponseDto.class);
+        userResponseDto.getHostProfile().setHostName(user.getHostProfile().getUser().getFullName());
+
+        return  userResponseDto;
+    }
+
+    @Override
+    public User getAuthenticatedUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         JwtAuthenticationToken jwtAuthentication = (JwtAuthenticationToken) authentication;
@@ -103,6 +109,8 @@ public class UserServiceImpl implements UserService{
         Optional<User> optional = this.userRepository.findByEmail(email);
         User user = optional.orElseThrow(() -> new ResourceNotFoundException("User", "email", email));
 
-        return this.modelMapper.map(user, UserResponseDto.class);
+        return user;
     }
+
+
 }

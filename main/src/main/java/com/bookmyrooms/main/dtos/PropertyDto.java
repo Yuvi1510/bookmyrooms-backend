@@ -1,5 +1,6 @@
 package com.bookmyrooms.main.dtos;
 
+import com.bookmyrooms.main.dtos.response.HostProfileDto;
 import com.bookmyrooms.main.entities.properties.PropertyAddress;
 import com.bookmyrooms.main.entities.properties.PrivacyOption;
 import com.bookmyrooms.main.entities.properties.Location;
@@ -21,8 +22,10 @@ public class PropertyDto {
     private PropertyType propertyType;
     private PrivacyOption privacyOption;
     private String imageName;
-    private Location location;
+    private double latitude;
+    private double longitude;
     private boolean isVerified;
+    private HostProfileDto hostProfileDto = new HostProfileDto();
 
 
     public PropertyDto(Long propertyId, String title, String description, PropertyAddress address, PrivacyOption privacyOption, boolean isVerified){

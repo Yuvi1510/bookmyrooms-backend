@@ -153,6 +153,11 @@ public class RoomServiceImpl implements RoomService{
     public RoomDto toRoomDto(Room room){
         RoomDto roomDto = modelMapper.map(room, RoomDto.class);
 
+        // set host id for HostProfileDto
+        roomDto.getProperty().getHostProfileDto().setHostProfileId(room.getProperty().getHostProfile().getHostProfileId());
+
+        // set host name for HostProfileDto
+        roomDto.getProperty().getHostProfileDto().setHostName(room.getProperty().getHostProfile().getUser().getFullName());
         // get a list of image names
         List<String> images = room.getImages()
                 .stream()

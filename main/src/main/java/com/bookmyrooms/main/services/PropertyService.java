@@ -15,4 +15,5 @@ public interface PropertyService {
     PropertyDto getPropertyById(Long propertyId);
     boolean deleteProperty(Long propertyId);
     RoomDto addRoom(Long propertyId, RoomDto roomDto);
+    Page<PropertyDto> getMyListings();
 }

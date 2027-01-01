@@ -23,6 +23,6 @@ public class UserResponseDto {
     private String phone;
     private boolean isEnabled;
     private UserAddress userAddress;
-    private HostProfile hostProfile;
+    private HostProfileDto hostProfile;
     private List<Role> roles;
 }

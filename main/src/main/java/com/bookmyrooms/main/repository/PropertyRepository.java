@@ -1,11 +1,15 @@
 package com.bookmyrooms.main.repository;
 
 import com.bookmyrooms.main.entities.properties.Property;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface PropertyRepository extends JpaRepository<Property, Long> {
 
     boolean existsByPropertyId(Long propertyId);
+
+    Page<Property> findByHostProfileHostProfileId(Long hostProfileId, Pageable pageable);
 
 //    @Query(value = """
 //        SELECT property_id, name ,

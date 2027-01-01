@@ -43,12 +43,15 @@ public class PropertyServiceImpl implements PropertyService {
     private final RoomService roomService;
     private final PrivacyOptionRepository privacyOptionRepository;
 
+    private final UserService userService;
+
     @Autowired
-    public PropertyServiceImpl(PropertyRepository propertyRepository, ModelMapper modelMapper, RoomService roomService, PrivacyOptionRepository privacyOptionRepository) {
+    public PropertyServiceImpl(PropertyRepository propertyRepository, ModelMapper modelMapper, RoomService roomService, PrivacyOptionRepository privacyOptionRepository, UserService userService) {
         this.propertyRepository = propertyRepository;
         this.modelMapper = modelMapper;
         this.roomService = roomService;
         this.privacyOptionRepository = privacyOptionRepository;
+        this.userService = userService;
     }
 
     @Override
@@ -61,7 +64,7 @@ public class PropertyServiceImpl implements PropertyService {
     @Override
     @Transactional
     public PropertyDto saveProperty(PropertyListingRequest propertyListingRequest, MultipartFile file) {
-        User user = ((CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUser();
+        User user = userService.getAuthenticatedUser();
         HostProfile hostProfile = user.getHostProfile();
 
         // first check if the host is verified
@@ -142,6 +145,14 @@ public class PropertyServiceImpl implements PropertyService {
         return modelMapper.map(room, RoomDto.class);
     }
 
+    @Override
+    public Page<PropertyDto> getMyListings() {
+        User user = this.userService.getAuthenticatedUser();
+        Long profileId = user.getHostProfile().getHostProfileId();
+
+
+    }
+
 
     // method to convert Property to PropertyDto
     private PropertyDto toPropertyDto(Property property){
@@ -159,14 +170,18 @@ public class PropertyServiceImpl implements PropertyService {
         }
 
         // if the location is not null then only try to convert point to longitude and latitude
-        if(property.getLocation() != null){
-            Location location = new Location(
-                    property.getLocation().getX(),
-                    property.getLocation().getY()
-            );
-            dto.setLocation(location);
-        }
+//        if(property.getLocation() != null){
+//            Location location = new Location(
+//                    property.getLocation().getX(),
+//                    property.getLocation().getY()
+//            );
+//            dto.setLocation(location);
+//        }
 
+       if(property.getLocation() != null) {
+           dto.setLatitude(property.getLocation().getX());
+           dto.setLongitude(property.getLocation().getY());
+       }
         return dto;
     }
 

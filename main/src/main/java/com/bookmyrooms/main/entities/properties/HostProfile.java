@@ -1,6 +1,7 @@
 package com.bookmyrooms.main.entities.properties;
 
 import com.bookmyrooms.main.entities.auth.User;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
