@@ -26,10 +26,10 @@ public class User {
     private String password;
     private boolean isEnabled;
 
-    @OneToOne
+    @Embedded
     private UserAddress userAddress;
 
-    @OneToOne
+    @OneToOne(mappedBy = "user")
     private HostProfile hostProfile;
 
     @ManyToMany
@@ -47,5 +47,13 @@ public class User {
         this.phone = phone;
     }
 
+    public void setProfile(HostProfile profile){
+        this.hostProfile = profile;
+        profile.setUser(this);
+    }
+    public void removeProfile(){
+        this.hostProfile.setUser(null);
+        this.hostProfile = null;
+    }
 
 }

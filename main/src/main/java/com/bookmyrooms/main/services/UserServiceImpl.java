@@ -2,13 +2,22 @@ package com.bookmyrooms.main.services;
 
 import com.bookmyrooms.main.dtos.request.UserRegistrationRequestDto;
 import com.bookmyrooms.main.dtos.response.UserRegistrationResponseDto;
+import com.bookmyrooms.main.dtos.response.UserResponseDto;
+import com.bookmyrooms.main.entities.auth.CustomUserDetails;
 import com.bookmyrooms.main.entities.auth.Role;
 import com.bookmyrooms.main.entities.auth.User;
+import com.bookmyrooms.main.entities.properties.HostProfile;
 import com.bookmyrooms.main.exceptions.DuplicateException;
 import com.bookmyrooms.main.exceptions.ResourceNotFoundException;
+import com.bookmyrooms.main.exceptions.UnauthorizedException;
 import com.bookmyrooms.main.repository.RoleRepository;
 import com.bookmyrooms.main.repository.UserRepository;
+import jakarta.transaction.Transactional;
+import org.modelmapper.ModelMapper;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -18,11 +27,13 @@ public class UserServiceImpl implements UserService{
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final BCryptPasswordEncoder passwordEncoder;
+    private final ModelMapper modelMapper;
 
-    public UserServiceImpl(UserRepository userRepository, RoleRepository roleRepository, BCryptPasswordEncoder passwordEncoder) {
+    public UserServiceImpl(UserRepository userRepository, RoleRepository roleRepository, BCryptPasswordEncoder passwordEncoder, ModelMapper modelMapper) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.modelMapper = modelMapper;
     }
 
     @Override
@@ -57,14 +68,41 @@ public class UserServiceImpl implements UserService{
         User savedUser = userRepository.save(user);
 
         UserRegistrationResponseDto res = new UserRegistrationResponseDto(
-                "User Registered Seccessfully!"
+                "User Registered Successfully!"
         );
 
         return res;
     }
 
     @Override
+    @Transactional
     public void becomeHost(Long userId) {
+        // fetch user
+        Optional<User> optional = this.userRepository.findById(userId);
+        User user = optional.orElseThrow(() -> new ResourceNotFoundException("User", "id", String.valueOf(userId)));
 
+        // fetch role
+        Optional<Role> roleOptional = this.roleRepository.findByName("ROLE_HOST");
+        Role role = roleOptional.orElseThrow(() -> new ResourceNotFoundException("Role", "name","ROLE_Host"));
+        // add role
+        user.getRoles().add(role);
+
+        HostProfile hostProfile = new HostProfile();
+        hostProfile.setVerified(false);
+
+        user.setProfile(hostProfile);
+    }
+
+    @Override
+    public UserResponseDto getMe() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        JwtAuthenticationToken jwtAuthentication = (JwtAuthenticationToken) authentication;
+        String email = jwtAuthentication.getToken().getSubject();
+
+        Optional<User> optional = this.userRepository.findByEmail(email);
+        User user = optional.orElseThrow(() -> new ResourceNotFoundException("User", "email", email));
+
+        return this.modelMapper.map(user, UserResponseDto.class);
     }
 }

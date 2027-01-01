@@ -2,7 +2,11 @@ package com.bookmyrooms.main.controllers;
 
 import com.bookmyrooms.main.dtos.request.LoginRequestDto;
 import com.bookmyrooms.main.dtos.response.LoginResponseDto;
+import com.bookmyrooms.main.dtos.response.UserResponseDto;
+import com.bookmyrooms.main.entities.auth.User;
+import com.bookmyrooms.main.exceptions.ResourceNotFoundException;
 import com.bookmyrooms.main.services.JwtService;
+import com.bookmyrooms.main.services.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
@@ -13,16 +17,19 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
+    private final UserService userService;
 
-    public AuthController(JwtService jwtService, AuthenticationManager authenticationManager) {
+    public AuthController(JwtService jwtService, AuthenticationManager authenticationManager, UserService userService) {
         this.jwtService = jwtService;
         this.authenticationManager = authenticationManager;
+        this.userService = userService;
     }
 
     @PostMapping("/login")
@@ -54,7 +61,9 @@ public class AuthController {
                 cookie.toString()
         );
 
-        return ResponseEntity.ok("Login successful!");
+      UserResponseDto dto = this.userService.getMe();
+
+      return ResponseEntity.ok(dto);
 
     }
 

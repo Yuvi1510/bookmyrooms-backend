@@ -50,11 +50,12 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth ->
                         auth.requestMatchers("/api/users/register",
                                         "/api/auth/login",
-                                        "/api/images/**")
+                                        "/api/images/**",
+                                        "/api/users/me")
                             .permitAll()
                                 .requestMatchers(HttpMethod.GET, "/api/rooms/**")
                                 .permitAll()
-                                .requestMatchers("/api/host/**").hasAllRoles("ROLE_USER","ROLE_HOST")
+                                .requestMatchers("/api/host/**").hasAllRoles("USER","HOST")
                             .anyRequest()
                             .authenticated()
                 )

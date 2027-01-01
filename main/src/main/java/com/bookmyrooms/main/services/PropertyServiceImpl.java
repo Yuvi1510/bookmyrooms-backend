@@ -62,8 +62,9 @@ public class PropertyServiceImpl implements PropertyService {
     @Transactional
     public PropertyDto saveProperty(PropertyListingRequest propertyListingRequest, MultipartFile file) {
         User user = ((CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUser();
-
         HostProfile hostProfile = user.getHostProfile();
+
+        // first check if the host is verified
 
 
         Point point = geometryFactory.createPoint(new Coordinate(propertyListingRequest.getLocation().getLongitude(), propertyListingRequest.getLocation().getLatitude()));

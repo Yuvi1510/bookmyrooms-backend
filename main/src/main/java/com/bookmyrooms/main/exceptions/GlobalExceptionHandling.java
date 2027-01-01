@@ -46,6 +46,15 @@ public class GlobalExceptionHandling {
         return new ResponseEntity<>(err, HttpStatus.NOT_FOUND);
     }
 
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<?> handleUnauthorizedException(UnauthorizedException ex, HttpServletRequest request){
+        ExceptionDto err = new ExceptionDto(
+                HttpStatus.UNAUTHORIZED, ex.getMessage(), request.getRequestURI()
+        );
+
+        return new ResponseEntity<>(err, HttpStatus.UNAUTHORIZED);
+    }
+
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<String> handleMaxSizeException(MaxUploadSizeExceededException exc) {
         return ResponseEntity.badRequest().body("File too large! Please upload images smaller than 10MB.");
